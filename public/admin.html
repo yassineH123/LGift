@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin 🌹</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--rose:#f4a0b0;--deep:#c96f85;--gold:#d4a843;--gold2:#f0d080;--bg:#120709;--card:rgba(255,255,255,.05);--border:rgba(212,168,67,.22)}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);font-family:'Montserrat',sans-serif;color:#eee;min-height:100vh}
+    #pwd-screen{position:fixed;inset:0;z-index:100;background:linear-gradient(145deg,#1a0a0f,#2e1020);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+    #pwd-screen h2{font-family:'Great Vibes',cursive;font-size:3rem;background:linear-gradient(135deg,var(--rose),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    #pwd-screen p{color:rgba(255,255,255,.4);font-size:.85rem}
+    #pwd-input{background:rgba(255,255,255,.08);border:1px solid rgba(212,168,67,.3);border-radius:50px;padding:13px 26px;color:#fff;font-family:'Montserrat',sans-serif;font-size:1rem;outline:none;text-align:center;letter-spacing:.2em;width:260px;transition:border-color .3s}
+    #pwd-input:focus{border-color:var(--rose)}
+    #pwd-error{color:#f08090;font-size:.82rem;opacity:0;transition:opacity .3s;min-height:18px}
+    .pwd-btn{padding:12px 34px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(135deg,var(--deep),var(--gold));color:#fff;transition:opacity .2s}
+    .pwd-btn:hover{opacity:.85}
+    #app{display:none}
+    header{text-align:center;padding:46px 20px 26px;border-bottom:1px solid var(--border)}
+    header h1{font-family:'Great Vibes',cursive;font-size:3rem;background:linear-gradient(135deg,var(--rose),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    header p{color:rgba(255,255,255,.35);font-size:.8rem;margin-top:5px}
+    .header-nav{display:flex;gap:12px;justify-content:center;margin-top:14px}
+    .nav-btn{padding:7px 20px;border-radius:50px;border:1px solid var(--border);background:transparent;color:rgba(255,255,255,.55);font-family:'Montserrat',sans-serif;font-size:.78rem;cursor:pointer;transition:all .25s;text-decoration:none;letter-spacing:.06em}
+    .nav-btn:hover{border-color:var(--rose);color:var(--rose)}
+    .body{display:grid;grid-template-columns:1fr 1fr;gap:26px;max-width:960px;margin:32px auto;padding:0 22px 60px}
+    @media(max-width:660px){.body{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px}
+    .card h2{font-family:'Cormorant Garamond',serif;color:var(--gold2);font-size:1.3rem;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+    .textarea{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(212,168,67,.25);border-radius:10px;padding:11px 14px;color:#fff;font-family:'Montserrat',sans-serif;font-size:.87rem;outline:none;transition:border-color .25s;margin-bottom:11px;resize:vertical;min-height:96px}
+    .textarea:focus{border-color:var(--rose)}
+    .btn{width:100%;padding:11px;border:none;cursor:pointer;border-radius:50px;font-family:'Montserrat',sans-serif;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;transition:opacity .2s,transform .2s;font-weight:500}
+    .btn:hover{opacity:.85;transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(135deg,var(--deep),var(--gold));color:#fff}
+    .list{margin-top:18px;display:flex;flex-direction:column;gap:7px;max-height:300px;overflow-y:auto}
+    .list-item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:9px 12px;color:rgba(255,255,255,.75);font-size:.82rem}
+    .list-item span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;flex-shrink:0}
+    .del{background:none;border:1px solid rgba(240,100,120,.4);color:#f08090;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:.75rem;flex-shrink:0;transition:background .2s}
+    .del:hover{background:rgba(240,100,120,.15)}
+    .drop-zone{border:2px dashed rgba(212,168,67,.3);border-radius:14px;padding:28px;text-align:center;cursor:pointer;transition:border-color .25s,background .25s;margin-bottom:12px}
+    .drop-zone:hover,.drop-zone.over{border-color:var(--rose);background:rgba(244,160,176,.06)}
+    .drop-zone p{color:rgba(255,255,255,.4);font-size:.84rem;line-height:1.6}
+    .drop-zone strong{color:var(--gold2)}
+    .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:6px}
+    @keyframes sp{to{transform:rotate(360deg)}}
+    #upload-status{display:none;color:var(--gold2);font-size:.82rem;margin-bottom:10px}
+    .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:linear-gradient(135deg,var(--deep),var(--gold));color:#fff;padding:11px 26px;border-radius:50px;font-size:.83rem;opacity:0;transition:opacity .35s,transform .35s;z-index:999;pointer-events:none;white-space:nowrap}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    ::-webkit-scrollbar{width:5px}
+    ::-webkit-scrollbar-thumb{background:var(--deep);border-radius:3px}
+  </style>
+</head>
+<body>
+
+<div id="pwd-screen">
+  <h2>Admin Panel</h2>
+  <p>Enter your password to continue</p>
+  <input id="pwd-input" type="password" placeholder="Password" autocomplete="off"/>
+  <div id="pwd-error"></div>
+  <button class="pwd-btn" onclick="login()">Enter</button>
+</div>
+
+<div id="app">
+  <header>
+    <h1>Admin Panel</h1>
+    <p>All changes are live immediately ♡</p>
+    <div class="header-nav">
+      <a href="/" class="nav-btn" target="_blank">👁 View Her Page</a>
+      <button class="nav-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+  <div class="body">
+    <div class="card">
+      <h2>📷 Photos</h2>
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-in').click()">
+        <p><strong>Click or drag</strong> photos here<br/>JPG, PNG — max 4MB each</p>
+      </div>
+      <input type="file" id="file-in" accept="image/*" multiple style="display:none" onchange="uploadFiles(this.files)"/>
+      <div id="upload-status"></div>
+      <div class="list" id="photo-list"></div>
+    </div>
+    <div class="card">
+      <h2>💌 Messages</h2>
+      <textarea class="textarea" id="msg-input" placeholder="Write a romantic message…"></textarea>
+      <button class="btn btn-primary" onclick="addMessage()">+ Add Message</button>
+      <div class="list" id="msg-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let adminPass='';
+
+document.getElementById('pwd-input').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+
+async function login(){
+  const val=document.getElementById('pwd-input').value;
+  const r=await fetch('/api/admin/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:val})});
+  if(r.ok){
+    adminPass=val;
+    document.getElementById('pwd-screen').style.display='none';
+    document.getElementById('app').style.display='block';
+    loadAll();
+  }else{
+    const e=document.getElementById('pwd-error');
+    e.textContent='Wrong password.';e.style.opacity='1';
+    setTimeout(()=>e.style.opacity='0',2500);
+    document.getElementById('pwd-input').value='';
+  }
+}
+
+function logout(){adminPass='';location.reload();}
+function H(extra={}){return{'x-admin-password':adminPass,...extra};}
+
+async function loadAll(){
+  const r=await fetch('/api/data');
+  const d=await r.json();
+  renderPhotos(d.photos||[]);
+  renderMessages(d.messages||[]);
+}
+
+function renderPhotos(photos){
+  const el=document.getElementById('photo-list');
+  el.innerHTML='';
+  photos.forEach(p=>{
+    const d=document.createElement('div');d.className='list-item';
+    d.innerHTML=`<img class="thumb" src="${p.dataUrl}"/><span>${p.name}</span><button class="del" onclick="deletePhoto('${p.id}')">Remove</button>`;
+    el.appendChild(d);
+  });
+}
+
+async function uploadFiles(files){
+  if(!files.length)return;
+  const status=document.getElementById('upload-status');
+  status.style.display='block';
+  for(const file of Array.from(files)){
+    if(file.size>4*1024*1024){showToast(file.name+' is too large (max 4MB)');continue;}
+    status.innerHTML=`<span class="spin"></span> Uploading ${file.name}…`;
+    const dataUrl=await toBase64(file);
+    await fetch('/api/admin/photo',{method:'POST',headers:H({'Content-Type':'application/json'}),body:JSON.stringify({name:file.name,dataUrl})});
+  }
+  status.style.display='none';
+  document.getElementById('file-in').value='';
+  showToast('Photos uploaded ✓');
+  loadAll();
+}
+
+function toBase64(file){
+  return new Promise(res=>{
+    const r=new FileReader();
+    r.onload=e=>res(e.target.result);
+    r.readAsDataURL(file);
+  });
+}
+
+async function deletePhoto(id){
+  await fetch('/api/admin/photo/'+id,{method:'DELETE',headers:H()});
+  showToast('Photo removed.');loadAll();
+}
+
+const dz=document.getElementById('drop-zone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');uploadFiles(e.dataTransfer.files);});
+
+function renderMessages(messages){
+  const el=document.getElementById('msg-list');
+  el.innerHTML='';
+  messages.forEach(m=>{
+    const d=document.createElement('div');d.className='list-item';
+    d.innerHTML=`<span>${m.text}</span><button class="del" onclick="deleteMsg('${m.id}')">Remove</button>`;
+    el.appendChild(d);
+  });
+}
+
+async function addMessage(){
+  const t=document.getElementById('msg-input').value.trim();
+  if(!t){showToast('Write a message first!');return;}
+  await fetch('/api/admin/message',{method:'POST',headers:H({'Content-Type':'application/json'}),body:JSON.stringify({text:t})});
+  document.getElementById('msg-input').value='';
+  showToast('Message saved ✓');loadAll();
+}
+
+async function deleteMsg(id){
+  await fetch('/api/admin/message/'+id,{method:'DELETE',headers:H()});
+  showToast('Message removed.');loadAll();
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
